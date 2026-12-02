@@ -189,9 +189,12 @@ with aba1:
     selo(tk)
     s, ts = q("serie")
     if len(s):
-        pico = s.loc[s.n.idxmax()]
-        fig = px.line(s, x="ano_mes", y="n", labels={"ano_mes": "mês de abertura", "n": "estabelecimentos no recorte"},
-                      title=f"O pico de aberturas no filtro foi em {pico.ano_mes} ({int(pico.n):,} estabelecimentos no recorte)".replace(",", "."))
+        pico = s.loc[s.n.idxmax()]; num = f"{int(pico.n):,}".replace(",", ".")
+        eleicao = pico.ano_mes[:4] in ("2016", "2020", "2024") and pico.ano_mes[5:] in ("07", "08", "09", "10")
+        titulo = (f"O pico no filtro, em {pico.ano_mes} ({num}), é efeito da eleição municipal: a maioria são CNPJs de candidatos a cargo eletivo"
+                  if eleicao else f"O pico de aberturas no filtro foi em {pico.ano_mes} ({num} estabelecimentos no recorte)")
+        fig = px.line(s, x="ano_mes", y="n", labels={"ano_mes": "mês de abertura", "n": "estabelecimentos no recorte"}, title=titulo)
+        fig.update_layout(title_font_size=15)
         fig.update_traces(line_color=CORES[fonte]); st.plotly_chart(fig, use_container_width=True); selo(ts)
     with st.expander("Conferir que as duas fontes dão o mesmo número"):
         if st.button("Comparar Supabase × Atlas neste filtro"):
@@ -249,19 +252,23 @@ with aba3:
     for c_ in ["Tempo_s", "tempo_servidor_ms", "latencia_rede_ms"]: r[c_] = pd.to_numeric(r[c_], errors="coerce")
     cons = r[(r.Experimento == "CONSULTAS") & (r.Tecnologia.isin(["spark_sql_recorte", "supabase_postgres", "mongodb_atlas"]))]
     med = cons.groupby(["consulta", "Tecnologia"]).Tempo_s.apply(lambda s: s.iloc[1:].median()).reset_index()
+    COR_TEC = {"Spark SQL": CORES["spark"], "Supabase": CORES["supabase"], "MongoDB Atlas": CORES["atlas"]}
     nomes = {"spark_sql_recorte": "Spark SQL", "supabase_postgres": "Supabase", "mongodb_atlas": "MongoDB Atlas"}; med["tecnologia"] = med.Tecnologia.map(nomes)
-    fig = px.bar(med, x="consulta", y="Tempo_s", color="tecnologia", barmode="group", log_y=True, labels={"Tempo_s": "tempo (s, escala log)", "consulta": ""},
+    fig = px.bar(med, x="consulta", y="Tempo_s", color="tecnologia", barmode="group", log_y=True, color_discrete_map=COR_TEC, labels={"Tempo_s": "tempo (s, escala log)", "consulta": ""},
                  title="Nas consultas sobre agregados o tempo total é dominado pela latência de rede, não pelo banco")
+    fig.update_yaxes(tickvals=[0.03, 0.1, 0.3, 1], ticktext=["0,03", "0,1", "0,3", "1"], minor=dict(showgrid=False)); fig.update_layout(title_font_size=15)
     st.plotly_chart(fig, use_container_width=True)
     srv = cons[cons.Tecnologia.isin(["supabase_postgres", "mongodb_atlas"])].dropna(subset=["tempo_servidor_ms"]).groupby(["consulta", "Tecnologia"]).tempo_servidor_ms.last().reset_index()
     srv["tecnologia"] = srv.Tecnologia.map(nomes)
-    fig = px.bar(srv, x="consulta", y="tempo_servidor_ms", color="tecnologia", barmode="group", log_y=True, labels={"tempo_servidor_ms": "tempo no servidor (ms, escala log)", "consulta": ""},
+    fig = px.bar(srv, x="consulta", y="tempo_servidor_ms", color="tecnologia", barmode="group", log_y=True, color_discrete_map=COR_TEC, labels={"tempo_servidor_ms": "tempo no servidor (ms, escala log)", "consulta": ""},
                  title="No servidor, o PostgreSQL é mais rápido que o MongoDB nas consultas sobre a fato")
+    fig.update_yaxes(tickvals=[0.1, 1, 10, 100, 1000], ticktext=["0,1", "1", "10", "100", "1.000"], minor=dict(showgrid=False)); fig.update_layout(title_font_size=15)
     st.plotly_chart(fig, use_container_width=True)
+    st.caption("Barras ausentes: o servidor levou ≈ 0 ms (abaixo da resolução da medição); nessas consultas o tempo total é só latência de rede.")
     esc = r[r.Experimento == "ESCALA"].groupby("Executores").Tempo_s.apply(lambda s: s.iloc[1:].median()).reset_index()
     if len(esc):
         esc["speedup"] = esc.Tempo_s.iloc[0] / esc.Tempo_s
-        fig = px.line(esc, x="Executores", y="speedup", markers=True, labels={"speedup": "speedup (×)", "Executores": "executores Spark"},
+        fig = px.line(esc, x="Executores", y="speedup", markers=True, color_discrete_sequence=[CORES["spark"]], labels={"speedup": "speedup (×)", "Executores": "executores Spark"},
                       title=f"Com 3 executores o Spark fica {esc.speedup.iloc[-1]:.1f}× mais rápido (ideal: 3×)")
         fig.add_trace(go.Scatter(x=esc.Executores, y=esc.Executores / esc.Executores.iloc[0], mode="lines", line=dict(dash="dash"), name="ideal"))
         st.plotly_chart(fig, use_container_width=True)

@@ -77,6 +77,11 @@ s = slide("Desempenho: quem é mais rápido depende do que se mede", "2 min. Lat
 img(s, F2 / "p1_tempo_por_consulta.png", .5, 1.6, 7.3); img(s, F2 / "p6_formato_poda_join.png", 7.7, 1.7, 5.3)
 txt(s, .6, 5.6, 12.2, 1.5, ["Agregados: servidor ≈ 0 ms; o tempo total é latência (Atlas 27 ms × Supabase 225 ms).", "Poda de partição 10,6× e Parquet 2,9× são os maiores ganhos no Spark; speedup com 3 executores: " + f"{esc[1]/esc[3]:.1f}× (ideal 3×)."], 15, CINZA)
 
+CAP = R / "reports/capturas"
+s = slide("Painel publicado: Supabase e Atlas lado a lado", "Demo ao vivo no endereço abaixo; capturas como reserva.")
+txt(s, .6, 1.5, 12, .5, "https://bigdata-ia4bpxzhcdhxknsnarahug.streamlit.app", 15, AZUL, True)
+for i, (nome, x) in enumerate([("1_visao_geral_supabase", .5), ("4_analises_mapa", 6.8)]):
+    if (CAP / f"{nome}.png").exists(): img(s, CAP / f"{nome}.png", x, 2.1, 6.0)
 s = slide("Painel Streamlit (demo ao vivo)", "2 min. Mostrar: seletor de fonte, filtros, mapa, aba de desempenho. Acessar o painel na véspera (Supabase pausa após 7 dias).")
 txt(s, .6, 1.7, 12, 4.5, ["• Seletor Supabase × Atlas: os números são os mesmos (botão de conferência)", "• Filtros (período, região/UF, porte) aplicados na consulta ao banco, não depois",
      "• 3 abas: visão geral, análises (mapa coroplético) e desempenho (a partir do resultados.csv)", "• Tempo e fonte de cada consulta na tela; cache com TTL; credenciais em st.secrets; login somente leitura",

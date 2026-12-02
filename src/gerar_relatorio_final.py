@@ -34,6 +34,10 @@ try:
 except Exception: pass
 cl = log.set_index("problema").linhas_afetadas
 
+URL_PAINEL = "https://bigdata-ia4bpxzhcdhxknsnarahug.streamlit.app"
+_leg = [("1_visao_geral_supabase", "Visão geral (fonte Supabase), com tempo e fonte de cada consulta"), ("2_conferencia_supabase_atlas", "Conferência: as duas fontes retornam o mesmo número"),
+        ("3_visao_geral_atlas", "Mesma tela com a fonte MongoDB Atlas"), ("4_analises_mapa", "Aba Análises, com o mapa coroplético da taxa por UF"), ("5_desempenho", "Aba Desempenho, a partir de resultados.csv")]
+CAPTURAS = "\n".join(f"![{t}](capturas/{n}.png)" for n, t in _leg if (R / "reports/capturas" / f"{n}.png").exists()) or "*(capturas não encontradas em reports/capturas/)*"
 md = f"""# Empresas brasileiras (CNPJ): abertura de estabelecimentos em Big Data, 2015–2025
 **Projeto final de Big Data — Partes 1 e 2** · Fonte: Receita Federal (dados.gov.br) + IBGE · Competência 2026-10
 
@@ -83,7 +87,8 @@ Defeitos que a validação pegou: (i) uma UF se partia em duas linhas nos agrega
 ![Composição setorial sem candidatos](figuras_p2/a4_composicao_setorial.png)
 ![Sobrevivência por coorte](figuras_p2/a5_sobrevivencia_coorte.png)
 ![Municípios com maior taxa](figuras_p2/a6_municipios_top.png)
-Visualização interativa: `reports/figuras_p2/a_interativo_mapa_por_ano.html`. **Painel Streamlit** (`app/streamlit_app.py`): seletor Supabase/Atlas, filtros de período, região/UF e porte **aplicados na consulta ao banco**, 3 abas (visão geral, análises com mapa, desempenho a partir de `resultados.csv`), tempo e fonte de cada consulta, `st.cache_data(ttl=600)`, `st.cache_resource`, credenciais em `st.secrets`. Teste automatizado (`streamlit.testing`): números **idênticos** nas duas fontes em 3 combinações de filtros, sem exceções. *Capturas de tela do painel: pendentes (a tirar ao publicar o painel).*
+Visualização interativa: `reports/figuras_p2/a_interativo_mapa_por_ano.html`. **Painel Streamlit** (`app/streamlit_app.py`): seletor Supabase/Atlas, filtros de período, região/UF e porte **aplicados na consulta ao banco**, 3 abas (visão geral, análises com mapa, desempenho a partir de `resultados.csv`), tempo e fonte de cada consulta, `st.cache_data(ttl=600)`, `st.cache_resource`, credenciais em `st.secrets`. Teste automatizado (`streamlit.testing`): números **idênticos** nas duas fontes em 3 combinações de filtros, sem exceções. **Painel publicado:** {URL_PAINEL}. Capturas de tela (tiradas no painel publicado):
+{CAPTURAS}
 
 ## 8. Testes de desempenho
 **Plano:** 5 repetições por configuração, mediana e desvio-padrão das 4 últimas (a 1ª é "fria"), ações que forçam execução, caches limpos entre execuções, latência de rede medida à parte e tempo do servidor por `EXPLAIN ANALYZE`/`explain(executionStats)`, tudo em `benchmarks/resultados.csv` ({len(b)} linhas). Hardware e horário: ver o arquivo (serviços gratuitos, um único horário do dia).
@@ -116,7 +121,7 @@ Visualização interativa: `reports/figuras_p2/a_interativo_mapa_por_ano.html`. 
 - **Cluster de 1 nó**, replicação 1 (sem redundância real), **arquivos pequenos** (blocos médios de 0,7 MB na Silver/Gold; compactar ou particionar só por ano), memória limitada a 8 GB, SSD SATA; WSL2 sobre Windows Home.
 - **Recorte de 1%** na camada de serviço; contagens do painel são do recorte (taxas usam a base inteira). Serviços gratuitos compartilhados, um só horário de medição; regiões diferentes (Supabase us-west-2) afetam a latência.
 - **Não testado:** pandas ou outras ferramentas de uma máquina com falha de memória; escala com mais de 3 executores; Spark Connector do MongoDB.
-- **Pendências:** definição dos experimentos E1–E12 (o enunciado não traz a tabela) e escolha entre Ngrok e Streamlit Community Cloud para publicar; capturas de tela do painel publicado.
+- **Pendências:** definição dos experimentos E1–E12 (o enunciado não traz a tabela) e confirmação com a professora de que o Streamlit Community Cloud (usado aqui) substitui o Ngrok citado no enunciado.
 - **Futuro:** modelar a probabilidade de baixa (sobrevivência/Cox), séries temporais por UF, CNAE secundário e tabela de sócios.
 
 ## 11. Referências e fontes

@@ -51,6 +51,8 @@ Para outra competência: `python src/coleta.py --competencia 2026-09`. O recorte
 ---
 # Parte 2 — Spark/Hadoop, data warehouse, Supabase × MongoDB Atlas, painel e benchmarks
 
+**Painel publicado:** https://bigdata-ia4bpxzhcdhxknsnarahug.streamlit.app
+
 Resultados: `reports/relatorio_final.html` (relatório integrado), `reports/apresentacao.pptx` (slides), `docs/analise_spark.md`, `docs/comparacao_modelos.md`, `docs/modelo_dimensional.md`.
 
 ## Estrutura adicionada
