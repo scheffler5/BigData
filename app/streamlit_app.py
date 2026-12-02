@@ -54,7 +54,11 @@ def pg():
 @st.cache_resource(show_spinner=False)
 def banco_mongo():
     from pymongo import MongoClient
-    return MongoClient(exigir("MONGODB_URI_PAINEL"), serverSelectionTimeoutMS=20000)[segredo("MONGODB_DB", "dw_cnpj")]
+    extra = {}
+    try:
+        import certifi; extra["tlsCAFile"] = certifi.where()    # certificados raiz explícitos (corrige falhas de TLS em hospedagens)
+    except Exception: pass
+    return MongoClient(exigir("MONGODB_URI_PAINEL"), serverSelectionTimeoutMS=30000, connectTimeoutMS=20000, **extra)[segredo("MONGODB_DB", "dw_cnpj")]
 
 # --------------------------------------------------------------------------- consultas (mesmas colunas nas duas fontes)
 def _where_pg(f):
@@ -188,15 +192,22 @@ with aba1:
 
 # --------------------------------------------------------------------------- 2. análises
 with aba2:
-    t_uf, tt = q("taxa_uf")
+    modo = st.radio("Taxa de abertura por 100 mil habitantes", ["Média anual no período", f"Somente o último ano do período ({ano_fim})"], horizontal=True)
+    if modo.startswith("Média"):
+        t_uf, tt = q("taxa_uf"); rotulo = f"em média por ano, {ano_ini}–{ano_fim}"
+    else:
+        try: t_uf, tt = consulta_cache("taxa_uf", fonte, ano_fim, ano_fim, ufs, portes)
+        except Exception as e: st.error(f"Falha ao consultar {fonte_nome}: {type(e).__name__}: {limpar(e)}"); st.stop()
+        rotulo = f"em {ano_fim}"
     if len(t_uf):
         cod = pd.read_csv(AQUI / "dados" / "uf_codigos.csv", dtype=str)
         t_uf = t_uf.merge(cod, on="uf", how="left"); top = t_uf.sort_values("taxa_100mil", ascending=False).iloc[0]
         geo = json.load(open(AQUI / "dados" / "malha_uf.geojson"))
         fig = px.choropleth(t_uf.dropna(subset=["cod_uf"]), geojson=geo, locations="cod_uf", featureidkey="properties.codarea", color="taxa_100mil",
-                            color_continuous_scale="YlOrRd", hover_name="uf", labels={"taxa_100mil": "aberturas por 100 mil hab."},
-                            title=f"{top.uf} lidera a taxa de abertura no período: {top.taxa_100mil:,.0f} por 100 mil habitantes".replace(",", "."))
+                            color_continuous_scale="YlOrRd", hover_name="uf", labels={"taxa_100mil": "aberturas por 100 mil hab. (ao ano)"},
+                            title=f"{top.uf} tem a maior taxa de abertura {rotulo}: {top.taxa_100mil:,.0f} por 100 mil habitantes ao ano".replace(",", "."))
         fig.update_geos(fitbounds="locations", visible=False); st.plotly_chart(fig, use_container_width=True); selo(tt)
+        st.caption("A taxa usa a base inteira (não o recorte). Inclui CNPJs de candidatos a cargo eletivo, que elevam os anos de eleição (2016, 2020 e 2024).")
     col1, col2 = st.columns(2)
     sc, tsc = q("secao")
     if len(sc):
