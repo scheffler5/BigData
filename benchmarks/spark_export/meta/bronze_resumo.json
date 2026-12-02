@@ -1,0 +1,29 @@
+{
+ "schema_vs_inferencia": {
+  "linhas_explicito": 4494860,
+  "linhas_inferido": 4494860,
+  "tipos_inferidos": {
+   "_c0": "int",
+   "_c1": "string",
+   "_c2": "int",
+   "_c3": "int",
+   "_c4": "string",
+   "_c5": "int",
+   "_c6": "string"
+  },
+  "segundos_explicito": 5.28,
+  "segundos_inferencia": 5.34
+ },
+ "estabelecimentos_linhas": 73809379,
+ "empresas_linhas": 70517438,
+ "tempos_s": {
+  "empresas9_schema_explicito": 5.28,
+  "empresas9_inferSchema": 5.34,
+  "bronze_estabelecimentos": 401.34,
+  "bronze_empresas": 120.06
+ },
+ "bytes_parquet": {
+  "estabelecimentos": 3678923018,
+  "empresas": 1161338530
+ }
+}

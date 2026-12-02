@@ -1,0 +1,26 @@
+{
+ "bronze_linhas": 73809379,
+ "silver_linhas": 73809379,
+ "tempos_s": {
+  "silver_diagnostico": 59.06,
+  "silver_empresas_dedup": 48.43,
+  "silver_0_1999": 219.86,
+  "silver_2000_2009": 96.41,
+  "silver_2010_2014": 99.85,
+  "silver_2015_2015": 39.62,
+  "silver_2016_2016": 39.03,
+  "silver_2017_2017": 44.79,
+  "silver_2018_2018": 41.36,
+  "silver_2019_2019": 45.36,
+  "silver_2020_2020": 50.86,
+  "silver_2021_2021": 55.96,
+  "silver_2022_2022": 55.94,
+  "silver_2023_2023": 54.54,
+  "silver_2024_2024": 68.57,
+  "silver_2025_2025": 70.16,
+  "silver_2026_2026": 58.66,
+  "silver_2027_9999": 11.82,
+  "silver_medicao": 5.76
+ },
+ "bytes_silver": 1627523076
+}

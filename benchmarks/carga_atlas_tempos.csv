@@ -1,0 +1,12 @@
+colecao,documentos,segundos,docs_por_s,data
+estabelecimentos,394503,350.71,1125,2026-12-01T21:43:36
+agg_aberturas_uf_mes,21698,23.91,908,2026-12-01T21:44:00
+agg_aberturas_uf_ano_taxa,2292,3.94,581,2026-12-01T21:44:04
+agg_setor_ano,1884,3.96,476,2026-12-01T21:44:08
+agg_sobrevivencia_coorte,337,1.92,176,2026-12-01T21:44:10
+agg_aberturas_municipio_ano,311009,262.3,1186,2026-12-01T21:48:32
+populacao,61281,62.89,974,2026-12-01T21:49:35
+dim_cnae,1343,2.99,449,2026-12-01T21:49:38
+dim_situacao,68,0.89,76,2026-12-01T21:49:39
+dim_perfil,227,0.98,232,2026-12-01T21:49:40
+(criação dos índices),,8.68,,2026-12-01T21:49:49

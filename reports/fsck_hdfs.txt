@@ -1,0 +1,61 @@
+== /datalake/bronze/raw
+Status: HEALTHY
+ Total size:	6803553908 B
+ Total files:	26
+ Total blocks (validated):	64 (avg. block size 106305529 B)
+ Minimally replicated blocks:	64 (100.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Default replication factor:	1
+ Average block replication:	1.0
+ Corrupt blocks:		0
+ Total size:	0 B
+ Total files:	0
+== /datalake/bronze/estabelecimentos
+Status: HEALTHY
+ Total size:	3678923018 B
+ Total files:	1049
+ Total blocks (validated):	1049 (avg. block size 3507076 B)
+ Minimally replicated blocks:	1049 (100.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Default replication factor:	1
+ Average block replication:	1.0
+ Corrupt blocks:		0
+ Total size:	0 B
+ Total files:	0
+== /datalake/bronze/empresas
+Status: HEALTHY
+ Total size:	1161338530 B
+ Total files:	11
+ Total blocks (validated):	13 (avg. block size 89333733 B)
+ Minimally replicated blocks:	13 (100.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Default replication factor:	1
+ Average block replication:	1.0
+ Corrupt blocks:		0
+ Total size:	0 B
+ Total files:	0
+== /datalake/silver/estabelecimentos
+Status: HEALTHY
+ Total size:	1627523076 B
+ Total files:	2345
+ Total blocks (validated):	2345 (avg. block size 694039 B)
+ Minimally replicated blocks:	2345 (100.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Default replication factor:	1
+ Average block replication:	1.0
+ Corrupt blocks:		0
+ Total size:	0 B
+ Total files:	0
+== /datalake/gold
+Status: HEALTHY
+ Total size:	1217047791 B
+ Total files:	1790
+ Total blocks (validated):	1778 (avg. block size 684503 B)
+ Minimally replicated blocks:	1778 (100.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Default replication factor:	1
+ Average block replication:	1.0
+ Corrupt blocks:		0
+ Total size:	0 B
+ Total files:	0
+hdfs://namenode:9000  1006.9 G  15.3 G    926.2 G    2%

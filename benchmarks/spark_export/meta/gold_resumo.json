@@ -1,0 +1,33 @@
+{
+ "dim_tempo": 49673,
+ "dim_geografia": 5566,
+ "dim_cnae": 1343,
+ "dim_situacao": 68,
+ "dim_perfil": 227,
+ "fact_estabelecimento": 73809379,
+ "fact_populacao_municipio_ano": 61281,
+ "agg_aberturas_uf_mes": 26907,
+ "agg_aberturas_uf_ano_taxa": 2861,
+ "agg_setor_ano": 1884,
+ "agg_sobrevivencia_coorte": 337,
+ "agg_aberturas_municipio_ano": 311009,
+ "fato_sem_dim_tempo": 0,
+ "fato_sem_dim_geografia": 0,
+ "fato_sem_dim_cnae": 0,
+ "fato_sem_dim_situacao": 0,
+ "fato_sem_dim_perfil": 0,
+ "tempos_s": {
+  "dim_tempo": 1.93,
+  "dim_geografia": 13.09,
+  "dim_cnae": 9.58,
+  "dim_situacao": 6.73,
+  "dim_perfil": 7.17,
+  "fact_estabelecimento": 131.34,
+  "fact_populacao_municipio_ano": 0.45,
+  "agg_aberturas_uf_mes": 6.29,
+  "agg_aberturas_uf_ano_taxa": 5.97,
+  "agg_setor_ano": 5.69,
+  "agg_sobrevivencia_coorte": 10.98,
+  "agg_aberturas_municipio_ano": 6.3
+ }
+}

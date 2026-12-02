@@ -1,0 +1,35 @@
+# ---------- ambiente e lixo local
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# ---------- credenciais: NUNCA versionar (use .env.example como modelo)
+.env
+.env.*
+!.env.example
+.env.servidor
+.streamlit/secrets.toml
+app/.streamlit/secrets.toml
+.dockercfg/
+
+# ---------- dados brutos e grandes: o script de coleta os recria (README)
+data/bronze/_zips/
+data/bronze/_tmp/
+data/bronze/estabelecimentos/
+data/bronze/empresas/
+data/silver/estabelecimentos/
+data/gold_export/
+*.zip
+*.duckdb
+
+# ---------- artefatos de execução (logs) e cópias temporárias
+reports/*.log
+benchmarks/spark_export/*.log
+out/
+out2/
+outmeta/
+
+# ---------- entrega antiga da Parte 1 (cópia; o código atual está em src/, notebooks/ e reports/)
+Entrega/

@@ -1,0 +1,14 @@
+tabela,linhas,segundos,linhas_por_s,data
+dim_tempo,49673,3.27,15175,2026-12-01T21:37:52
+dim_geografia,5566,1.03,5405,2026-12-01T21:37:53
+dim_cnae,1343,0.95,1414,2026-12-01T21:37:54
+dim_situacao,68,0.92,74,2026-12-01T21:37:54
+dim_perfil,227,0.92,247,2026-12-01T21:37:55
+fact_estabelecimento,394503,44.21,8923,2026-12-01T21:38:40
+fact_populacao_municipio_ano,61281,1.56,39206,2026-12-01T21:38:41
+agg_aberturas_uf_mes,21698,1.09,19895,2026-12-01T21:38:42
+agg_aberturas_uf_ano_taxa,2292,0.97,2354,2026-12-01T21:38:43
+agg_setor_ano,1884,0.93,2020,2026-12-01T21:38:44
+agg_sobrevivencia_coorte,337,0.92,366,2026-12-01T21:38:45
+agg_aberturas_municipio_ano,311009,3.53,88207,2026-12-01T21:38:49
+(refresh das visões materializadas),,3.05,,2026-12-01T21:38:52

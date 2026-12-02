@@ -1,0 +1,249 @@
+===== Q01
+Finalize GroupAggregate  (cost=12646.26..12663.94 rows=136 width=10) (actual time=147.875..153.367 rows=11 loops=1)
+  Group Key: t.ano
+  Buffers: shared hit=5674
+  ->  Gather Merge  (cost=12646.26..12661.90 rows=136 width=10) (actual time=147.868..153.356 rows=22 loops=1)
+        Workers Planned: 1
+        Workers Launched: 1
+        Buffers: shared hit=5674
+        ->  Sort  (cost=11646.25..11646.59 rows=136 width=10) (actual time=144.887..144.890 rows=11 loops=2)
+              Sort Key: t.ano
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=5674
+              Worker 0:  Sort Method: quicksort  Memory: 25kB
+              ->  Partial HashAggregate  (cost=11640.07..11641.43 rows=136 width=10) (actual time=144.855..144.860 rows=11 loops=2)
+                    Group Key: t.ano
+                    Batches: 1  Memory Usage: 40kB
+                    Buffers: shared hit=5667
+                    Worker 0:  Batches: 1  Memory Usage: 40kB
+                    ->  Hash Join  (cost=1501.64..10479.77 rows=232061 width=2) (actual time=15.698..112.240 rows=197252 loops=2)
+                          Hash Cond: (f.sk_tempo_inicio = t.sk_tempo)
+                          Buffers: shared hit=5667
+                          ->  Parallel Seq Scan on fact_estabelecimento f  (cost=0.00..8368.91 rows=232061 width=4) (actual time=0.015..54.275 rows=197252 loops=2)
+                                Filter: ((ano_inicio >= 2015) AND (ano_inicio <= 2025))
+                                Buffers: shared hit=4888
+                          ->  Hash  (cost=880.73..880.73 rows=49673 width=6) (actual time=15.559..15.560 rows=49673 loops=2)
+                                Buckets: 65536  Batches: 1  Memory Usage: 2453kB
+                                Buffers: shared hit=768
+                                ->  Seq Scan on dim_tempo t  (cost=0.00..880.73 rows=49673 width=6) (actual time=0.020..5.827 rows=49673 loops=2)
+                                      Buffers: shared hit=768
+Planning:
+  Buffers: shared hit=11
+Planning Time: 0.361 ms
+Execution Time: 153.486 ms
+
+===== Q02
+Sort  (cost=13651.16..13651.66 rows=200 width=34) (actual time=156.666..169.340 rows=12 loops=1)
+  Sort Key: m.mes
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=5674
+  CTE m
+    ->  Finalize GroupAggregate  (cost=13323.64..13539.88 rows=1632 width=12) (actual time=156.309..169.088 rows=132 loops=1)
+          Group Key: t.ano, t.mes
+          Buffers: shared hit=5674
+          ->  Gather Merge  (cost=13323.64..13511.32 rows=1632 width=12) (actual time=156.302..169.028 rows=264 loops=1)
+                Workers Planned: 1
+                Workers Launched: 1
+                Buffers: shared hit=5674
+                ->  Sort  (cost=12323.63..12327.71 rows=1632 width=12) (actual time=150.151..150.161 rows=132 loops=2)
+                      Sort Key: t.ano, t.mes
+                      Sort Method: quicksort  Memory: 29kB
+                      Buffers: shared hit=5674
+                      Worker 0:  Sort Method: quicksort  Memory: 29kB
+                      ->  Partial HashAggregate  (cost=12220.22..12236.54 rows=1632 width=12) (actual time=150.058..150.090 rows=132 loops=2)
+                            Group Key: t.ano, t.mes
+                            Batches: 1  Memory Usage: 81kB
+                            Buffers: shared hit=5667
+                            Worker 0:  Batches: 1  Memory Usage: 81kB
+                            ->  Hash Join  (cost=1501.64..10479.77 rows=232061 width=4) (actual time=16.786..111.970 rows=197252 loops=2)
+                                  Hash Cond: (f.sk_tempo_inicio = t.sk_tempo)
+                                  Buffers: shared hit=5667
+                                  ->  Parallel Seq Scan on fact_estabelecimento f  (cost=0.00..8368.91 rows=232061 width=4) (actual time=0.015..52.862 rows=197252 loops=2)
+                                        Filter: ((ano_inicio >= 2015) AND (ano_inicio <= 2025))
+                                        Buffers: shared hit=4888
+                                  ->  Hash  (cost=880.73..880.73 rows=49673 width=8) (actual time=16.303..16.303 rows=49673 loops=2)
+                                        Buckets: 65536  Batches: 1  Memory Usage: 2453kB
+                                        Buffers: shared hit=768
+                                        ->  Seq Scan on dim_tempo t  (cost=0.00..880.73 rows=49673 width=8) (actual time=0.028..6.128 rows=49673 loops=2)
+                                              Buffers: shared hit=768
+  ->  HashAggregate  (cost=101.13..103.63 rows=200 width=34) (actual time=156.653..156.665 rows=12 loops=1)
+        Group Key: m.mes
+        Batches: 1  Memory Usage: 40kB
+        Buffers: shared hit=2892
+        ->  Hash Join  (cost=47.80..84.81 rows=1632 width=42) (actual time=156.510..156.571 rows=132 loops=1)
+              Hash Cond: (m.ano = a.ano)
+              Buffers: shared hit=2892
+              ->  CTE Scan on m  (cost=0.00..32.64 rows=1632 width=12) (actual time=156.312..156.326 rows=132 loops=1)
+                    Buffers: shared hit=2892
+              ->  Hash  (cost=45.30..45.30 rows=200 width=34) (actual time=0.185..0.188 rows=11 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    ->  Subquery Scan on a  (cost=0.00..45.30 rows=200 width=34) (actual time=0.033..0.181 rows=11 loops=1)
+                          ->  GroupAggregate  (cost=0.00..43.30 rows=200 width=34) (actual time=0.032..0.178 rows=11 loops=1)
+                                Group Key: m_1.ano
+                                ->  CTE Scan on m m_1  (cost=0.00..32.64 rows=1632 width=10) (actual time=0.001..0.147 rows=132 loops=1)
+Planning:
+  Buffers: shared hit=14
+Planning Time: 0.362 ms
+Execution Time: 169.473 ms
+
+===== Q03
+Sort  (cost=51.11..51.17 rows=27 width=34) (actual time=0.197..0.199 rows=27 loops=1)
+  Sort Key: (rank() OVER (?))
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=24
+  ->  WindowAgg  (cost=50.01..50.46 rows=27 width=34) (actual time=0.169..0.187 rows=27 loops=1)
+        Buffers: shared hit=24
+        ->  Sort  (cost=49.99..50.06 rows=27 width=26) (actual time=0.164..0.166 rows=27 loops=1)
+              Sort Key: aberturas_por_100mil DESC
+              Sort Method: quicksort  Memory: 26kB
+              Buffers: shared hit=24
+              ->  Bitmap Heap Scan on agg_aberturas_uf_ano_taxa  (cost=29.58..49.35 rows=27 width=26) (actual time=0.128..0.152 rows=27 loops=1)
+                    Recheck Cond: (ano = 2025)
+                    Heap Blocks: exact=14
+                    Buffers: shared hit=24
+                    ->  Bitmap Index Scan on agg_aberturas_uf_ano_taxa_pkey  (cost=0.00..29.57 rows=27 width=0) (actual time=0.117..0.118 rows=27 loops=1)
+                          Index Cond: (ano = 2025)
+                          Buffers: shared hit=10
+Planning Time: 0.093 ms
+Execution Time: 0.234 ms
+
+===== Q04
+Limit  (cost=0.42..546.49 rows=10 width=37) (actual time=0.042..0.083 rows=10 loops=1)
+  Buffers: shared hit=49
+  ->  Index Scan using ix_agg_mun_ano on agg_aberturas_municipio_ano  (cost=0.42..3003.78 rows=55 width=37) (actual time=0.041..0.080 rows=10 loops=1)
+        Index Cond: (ano = 2025)
+        Filter: (populacao >= '100000'::numeric)
+        Rows Removed by Filter: 37
+        Buffers: shared hit=49
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.204 ms
+Execution Time: 0.115 ms
+
+===== Q05
+Sort  (cost=10.24..10.29 rows=21 width=90) (actual time=0.147..0.149 rows=21 loops=1)
+  Sort Key: (((100.0 * sum(CASE WHEN (s.ano = 2025) THEN s.aberturas ELSE NULL::bigint END)) / max((sum(CASE WHEN (s.ano = 2025) THEN s.aberturas ELSE NULL::bigint END) OVER (?))))) DESC
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=7
+  ->  HashAggregate  (cost=9.25..9.78 rows=21 width=90) (actual time=0.105..0.123 rows=21 loops=1)
+        Group Key: s.cnae_secao_nome
+        Batches: 1  Memory Usage: 24kB
+        Buffers: shared hit=7
+        ->  WindowAgg  (cost=7.91..8.10 rows=42 width=108) (actual time=0.066..0.077 rows=42 loops=1)
+              Buffers: shared hit=7
+              ->  Index Scan using ix_agg_setor_ano on agg_setor_ano s  (cost=0.28..7.26 rows=42 width=36) (actual time=0.018..0.040 rows=42 loops=1)
+                    Index Cond: (ano = ANY ('{2015,2025}'::integer[]))
+                    Filter: (cnae_secao IS NOT NULL)
+                    Buffers: shared hit=7
+Planning Time: 0.161 ms
+Execution Time: 0.294 ms
+
+===== Q06
+GroupAggregate  (cost=0.15..6.33 rows=37 width=98) (actual time=0.019..0.048 rows=11 loops=1)
+  Group Key: ano
+  Buffers: shared hit=23
+  ->  Index Scan using ix_agg_sobrev_ano on agg_sobrevivencia_coorte  (cost=0.15..5.28 rows=41 width=18) (actual time=0.007..0.023 rows=40 loops=1)
+        Index Cond: ((ano >= 2015) AND (ano <= 2025))
+        Buffers: shared hit=23
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.142 ms
+Execution Time: 0.082 ms
+
+===== Q07
+Sort  (cost=15423.63..15423.64 rows=3 width=26) (actual time=219.331..219.335 rows=3 loops=1)
+  Sort Key: (percentile_cont('0.5'::double precision) WITHIN GROUP (ORDER BY ((f.dias_ate_baixa)::double precision)))
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=4891, temp read=764 written=771
+  ->  GroupAggregate  (cost=14639.39..15423.61 rows=3 width=26) (actual time=152.212..219.324 rows=3 loops=1)
+        Group Key: p.porte_empresa
+        Buffers: shared hit=4891, temp read=764 written=771
+        ->  Sort  (cost=14639.39..14796.23 rows=62734 width=14) (actual time=144.019..167.305 rows=157782 loops=1)
+              Sort Key: p.porte_empresa
+              Sort Method: external merge  Disk: 4536kB
+              Buffers: shared hit=4891, temp read=567 written=571
+              ->  Hash Join  (cost=8.07..9011.10 rows=62734 width=14) (actual time=0.127..93.901 rows=157782 loops=1)
+                    Hash Cond: (f.sk_perfil = p.sk_perfil)
+                    Buffers: shared hit=4891
+                    ->  Seq Scan on fact_estabelecimento f  (cost=0.00..8833.03 rows=63574 width=8) (actual time=0.014..59.849 rows=157782 loops=1)
+                          Filter: (flag_baixada AND (dias_ate_baixa IS NOT NULL))
+                          Rows Removed by Filter: 236721
+                          Buffers: shared hit=4888
+                    ->  Hash  (cost=5.27..5.27 rows=224 width=14) (actual time=0.097..0.098 rows=224 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 19kB
+                          Buffers: shared hit=3
+                          ->  Seq Scan on dim_perfil p  (cost=0.00..5.27 rows=224 width=14) (actual time=0.007..0.052 rows=224 loops=1)
+                                Filter: (porte_empresa IS NOT NULL)
+                                Rows Removed by Filter: 3
+                                Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.315 ms
+Execution Time: 220.324 ms
+
+===== Q08
+WindowAgg  (cost=605.96..627.25 rows=1218 width=72) (actual time=3.117..3.263 rows=132 loops=1)
+  Buffers: shared hit=185
+  ->  Sort  (cost=605.94..608.98 rows=1218 width=40) (actual time=3.105..3.113 rows=132 loops=1)
+        Sort Key: agg_aberturas_uf_mes.ano_mes
+        Sort Method: quicksort  Memory: 29kB
+        Buffers: shared hit=185
+        ->  HashAggregate  (cost=528.29..543.51 rows=1218 width=40) (actual time=2.953..2.996 rows=132 loops=1)
+              Group Key: agg_aberturas_uf_mes.ano_mes
+              Batches: 1  Memory Usage: 97kB
+              Buffers: shared hit=185
+              ->  Seq Scan on agg_aberturas_uf_mes  (cost=0.00..510.47 rows=3564 width=16) (actual time=0.011..1.963 rows=3564 loops=1)
+                    Filter: ((ano >= 2015) AND (ano <= 2025))
+                    Rows Removed by Filter: 18134
+                    Buffers: shared hit=185
+Planning Time: 0.121 ms
+Execution Time: 3.315 ms
+
+===== Q09
+Sort  (cost=47.50..47.51 rows=5 width=104) (actual time=0.316..0.317 rows=5 loops=1)
+  Sort Key: ((100.0 * ((sum(CASE WHEN (ano = 2025) THEN aberturas ELSE NULL::bigint END) / sum(CASE WHEN (ano = 2015) THEN aberturas ELSE NULL::bigint END)) - '1'::numeric))) DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=18
+  ->  HashAggregate  (cost=47.33..47.44 rows=5 width=104) (actual time=0.305..0.308 rows=5 loops=1)
+        Group Key: regiao
+        Batches: 1  Memory Usage: 24kB
+        Buffers: shared hit=18
+        ->  Seq Scan on agg_aberturas_uf_ano_taxa  (cost=0.00..46.65 rows=54 width=18) (actual time=0.014..0.247 rows=54 loops=1)
+              Filter: (ano = ANY ('{2015,2025}'::integer[]))
+              Rows Removed by Filter: 2238
+              Buffers: shared hit=18
+Planning Time: 0.120 ms
+Execution Time: 0.355 ms
+
+===== Q10
+Limit  (cost=67621.11..67621.13 rows=10 width=53) (actual time=656.844..656.850 rows=8 loops=1)
+  Buffers: shared hit=4891, temp read=4392 written=4484
+  ->  Sort  (cost=67621.11..67621.18 rows=30 width=53) (actual time=656.843..656.847 rows=8 loops=1)
+        Sort Key: (count(*)) DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=4891, temp read=4392 written=4484
+        ->  GroupAggregate  (cost=62693.41..67620.46 rows=30 width=53) (actual time=421.522..656.828 rows=8 loops=1)
+              Group Key: p.natureza_juridica
+              Filter: (count(*) >= 1000)
+              Rows Removed by Filter: 51
+              Buffers: shared hit=4891, temp read=4392 written=4484
+              ->  Sort  (cost=62693.41..63678.55 rows=394056 width=42) (actual time=420.452..478.302 rows=393965 loops=1)
+                    Sort Key: p.natureza_juridica
+                    Sort Method: external merge  Disk: 16192kB
+                    Buffers: shared hit=4891, temp read=4045 written=4058
+                    ->  Hash Join  (cost=8.11..11867.36 rows=394056 width=42) (actual time=0.113..182.751 rows=393965 loops=1)
+                          Hash Cond: (f.sk_perfil = p.sk_perfil)
+                          Buffers: shared hit=4891
+                          ->  Seq Scan on fact_estabelecimento f  (cost=0.00..10805.55 rows=394056 width=9) (actual time=0.012..97.681 rows=393965 loops=1)
+                                Filter: ((NOT flag_capital_outlier) AND (capital_social_empresa IS NOT NULL) AND (ano_inicio >= 2015) AND (ano_inicio <= 2025))
+                                Rows Removed by Filter: 538
+                                Buffers: shared hit=4888
+                          ->  Hash  (cost=5.27..5.27 rows=227 width=41) (actual time=0.095..0.096 rows=227 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 25kB
+                                Buffers: shared hit=3
+                                ->  Seq Scan on dim_perfil p  (cost=0.00..5.27 rows=227 width=41) (actual time=0.007..0.040 rows=227 loops=1)
+                                      Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.315 ms
+Execution Time: 658.957 ms

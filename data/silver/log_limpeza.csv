@@ -1,0 +1,17 @@
+problema,decisao,justificativa,linhas_afetadas,linhas_antes,linhas_depois
+"Colunas com tipos inadequados (tudo texto: datas AAAAMMDD, códigos, capital com vírgula)","Converter datas para DATE, capital_social para DOUBLE, divisão CNAE para SMALLINT; nomes em snake_case sem acentos",Tipos corretos reduzem memória e permitem operações de data/numéricas,39347584,39347584.0,39347584.0
+Data de situação cadastral ausente ou zerada ('00000000'),Converter para NULL,Zero não é data; manter quebraria cálculos de intervalo,0,39347584.0,39347584.0
+Data de início inválida/impossível (não converte para data),Remover o registro,Sem data de início não há análise temporal; volume desprezível,0,39347584.0,39347584.0
+Códigos fora do domínio (situação cadastral / matriz-filial),Remover o registro,Código não existe no dicionário; não pode ser decodificado,0,39347584.0,
+Duplicados pela chave CNPJ completo (básico+ordem+DV),Manter 1 registro (mais recente por data de situação),O CNPJ de 14 dígitos identifica unicamente um estabelecimento,0,39347584.0,39347584.0
+Data de situação anterior ao início da atividade,Manter e marcar (flag_data_inconsistente); dias_ate_baixa fica nulo,Pode ser erro de cadastro ou retroatividade legal; remover viesaria a série de baixas,484,,
+Estabelecimentos no exterior (UF = 'EX'),Manter com flag_exterior; excluir de análises por UF/mapa,Não têm município IBGE nem população de referência para taxas,49140,,
+"Campos de contato/endereço detalhado (telefone, e-mail, logradouro, CEP) e razão social",Descartar colunas; manter apenas indicadores tem_email / tem_nome_fantasia,"Dados pessoais (LGPD), alta cardinalidade e mojibake de codificação; sem uso nas perguntas",0,,
+Nome fantasia ausente (string vazia),Substituir por indicador booleano tem_nome_fantasia,"Ausência é informativa (informalidade do nome comercial), não erro",27191167,,
+CNAE principal ausente/zerado,Manter com seção nula; investigar na EDA,Evita descartar registros válidos por atributo secundário,0,,
+"Município RFB (código próprio) sem correspondência com IBGE pela chave (UF, nome normalizado)",Manter com cod_municipio_ibge nulo; excluir de mapas/taxas municipais,Códigos RFB diferem do IBGE; casamento por nome pode falhar em grafias divergentes,40789,39347584.0,39347584.0
+Estabelecimentos sem registro na tabela Empresas (cnpj_basico sem correspondência),Manter com flag_sem_empresa; capital/porte/natureza ficam nulos,Descartar perderia aberturas reais; a integração é verificada e reportada,0,39347584.0,39347584.0
+Capital social extremo (> R$ 1.000.000.000),Marcar com flag_capital_outlier (valor mantido),Podem ser grandes empresas reais ou erro de digitação; análises de capital usam a mediana/exclusão do flag,54382,,
+Porte da empresa sem correspondência,Manter nulo,Apenas dependente da integração com Empresas,1225,,
+Seção CNAE não derivável (divisão fora das faixas CNAE 2.0),Manter nulo,Evita inventar classificação,0,,
+Total tratado,Gravar silver particionado por ano_inicio/uf,Base final para a Parte 2,0,39347584.0,39347584.0

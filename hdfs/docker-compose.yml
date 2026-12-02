@@ -1,0 +1,71 @@
+# Cluster do projeto CNPJ (1 nó): HDFS + YARN + Spark. PostgreSQL fica INATIVO (perfil "postgres").
+# Dados somente em volumes nomeados (ext4 do Docker), sem bind mount de pastas do Windows.
+# Portas publicadas apenas em 127.0.0.1 -> acesso por túnel SSH.
+name: cnpj-bigdata
+
+x-hadoop: &hadoop
+  image: cnpj-hadoop:3.4.1-spark3.5.6
+  restart: "no"
+  logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+services:
+  namenode:
+    <<: *hadoop
+    build: ./docker
+    hostname: namenode
+    environment: { HDFS_NAMENODE_OPTS: "-Xmx512m" }
+    command: bash -c '[ -f /data/nn/current/VERSION ] || hdfs namenode -format -nonInteractive -clusterId cnpj; exec hdfs namenode'
+    volumes: [ "nn:/data/nn" ]
+    ports: [ "127.0.0.1:9870:9870" ]
+    mem_limit: 900m
+    healthcheck: { test: ["CMD", "curl", "-fs", "http://localhost:9870/"], interval: 10s, retries: 18 }
+
+  datanode:
+    <<: *hadoop
+    hostname: datanode
+    environment: { HDFS_DATANODE_OPTS: "-Xmx384m" }
+    command: hdfs datanode
+    volumes: [ "dn:/data/dn" ]
+    depends_on: { namenode: { condition: service_healthy } }
+    mem_limit: 700m
+
+  resourcemanager:
+    <<: *hadoop
+    hostname: resourcemanager
+    environment: { YARN_RESOURCEMANAGER_OPTS: "-Xmx448m" }
+    command: yarn resourcemanager
+    ports: [ "127.0.0.1:8088:8088" ]
+    depends_on: { namenode: { condition: service_healthy } }
+    mem_limit: 700m
+
+  nodemanager:
+    <<: *hadoop
+    hostname: nodemanager
+    environment: { YARN_NODEMANAGER_OPTS: "-Xmx320m" }
+    command: yarn nodemanager
+    volumes: [ "yarn:/data/yarn" ]
+    depends_on: [ resourcemanager, datanode ]
+    mem_limit: 4900m
+
+  spark:
+    <<: *hadoop
+    hostname: spark
+    command: sleep infinity
+    volumes: [ "landing:/data/landing" ]
+    ports: [ "127.0.0.1:4040:4040", "127.0.0.1:18081:18080" ]
+    depends_on: [ resourcemanager, datanode ]
+    mem_limit: 2g
+
+  postgres:
+    image: postgres:16
+    profiles: [ "postgres" ]          # não sobe com "docker compose up"
+    restart: "no"
+    environment:
+      POSTGRES_DB: dw_cnpj
+      POSTGRES_USER: dw_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env do servidor}
+    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+    ports: [ "127.0.0.1:15432:5432" ]
+    mem_limit: 768m
+
+volumes: { nn: {}, dn: {}, yarn: {}, landing: {}, pgdata: {} }

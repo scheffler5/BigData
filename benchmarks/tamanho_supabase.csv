@@ -1,0 +1,17 @@
+objeto,bytes
+(banco inteiro: pg_database_size),147153423
+fact_estabelecimento,74874880
+agg_aberturas_municipio_ano,44474368
+fact_populacao_municipio_ano,6807552
+dim_tempo,4702208
+agg_aberturas_uf_mes,2629632
+dim_geografia,1040384
+agg_aberturas_uf_ano_taxa,385024
+dim_cnae,278528
+agg_setor_ano,229376
+agg_sobrevivencia_coorte,73728
+dim_perfil,73728
+mv_setor_uf,40960
+dim_situacao,32768
+mv_baixas_coorte_porte,24576
+mv_aberturas_ano,16384

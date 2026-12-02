@@ -1,0 +1,15 @@
+metrica,mb
+dataSize,307.51
+storageSize,57.87
+indexSize,55.53
+dados+indices,363.04
+estabelecimentos (dados+índices),290.9
+agg_aberturas_uf_mes (dados+índices),3.57
+dim_situacao (dados+índices),0.02
+populacao (dados+índices),10.59
+agg_aberturas_municipio_ano (dados+índices),56.79
+agg_aberturas_uf_ano_taxa (dados+índices),0.42
+agg_setor_ano (dados+índices),0.31
+dim_cnae (dados+índices),0.31
+dim_perfil (dados+índices),0.05
+agg_sobrevivencia_coorte (dados+índices),0.09

@@ -1,0 +1,17 @@
+problema,decisao,justificativa,linhas_afetadas,linhas_antes,linhas_depois
+Colunas com tipos inadequados (tudo texto),"Converter datas para DATE, capital_social para DOUBLE, divisão CNAE para SMALLINT; snake_case",Tipos corretos reduzem memória e permitem operações de data/numéricas,73809379,73809379.0,73809379.0
+Data de situação cadastral ausente ou zerada ('00000000'),Converter para NULL,Zero não é data,115377,73809379.0,73809379.0
+Data de início inválida/impossível,Remover o registro,Sem data de início não há análise temporal,0,73809379.0,73809379.0
+Códigos fora do domínio (situação / matriz-filial),Remover o registro,Código não existe no dicionário,0,73809379.0,
+Duplicados pela chave CNPJ completo,Manter 1 registro (mais recente por data de situação) — função de janela,O CNPJ de 14 dígitos identifica unicamente um estabelecimento,0,73809379.0,73809379.0
+Data de situação anterior ao início da atividade,Manter e marcar (flag_data_inconsistente),Remover viesaria a série de baixas,1065,,
+Estabelecimentos no exterior (UF = 'EX'),Manter com flag_exterior; fora de taxas/mapa,Sem município IBGE nem população,173410,,
+Campos de contato/endereço detalhado e razão social,Descartar colunas; manter indicadores tem_email / tem_nome_fantasia,"Dados pessoais (LGPD), alta cardinalidade e mojibake",0,,
+Nome fantasia ausente,Substituir por indicador booleano,Ausência é informativa,47106176,,
+CNAE principal ausente/zerado,Manter com seção nula,Evita descartar registros válidos,0,,
+Município RFB sem correspondência com IBGE (UF + nome normalizado),Manter com cod_municipio_ibge nulo (BROADCAST JOIN),Códigos RFB diferem do IBGE,73079,73809379.0,73809379.0
+Estabelecimentos sem registro na tabela Empresas,Manter com flag_sem_empresa,Descartar perderia aberturas reais,0,73809379.0,73809379.0
+Capital social extremo (> R$ 1.000.000.000),Marcar com flag_capital_outlier (valor mantido),Podem ser grandes empresas ou erro de digitação,177911,,
+Porte da empresa sem correspondência,Manter nulo,Depende da integração com Empresas,4134,,
+Seção CNAE não derivável,Manter nulo,Evita inventar classificação,0,,
+Total tratado,Gravar Silver particionada por ano_inicio/uf,Base para o Gold,0,73809379.0,73809379.0
