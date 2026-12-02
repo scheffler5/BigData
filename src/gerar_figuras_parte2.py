@@ -73,9 +73,20 @@ mu = q(f"SELECT municipio, uf, populacao, aberturas, aberturas_por_100mil taxa F
 fig, ax = plt.subplots(figsize=(8, 5)); ax.barh(mu.municipio + " (" + mu.uf + ")", mu.taxa, color=AZUL); ax.set_xlabel("aberturas por 100 mil habitantes, 2025")
 ax.set_title(f"Entre os municípios com 100 mil+ habitantes, {mu.municipio.iloc[-1]} ({mu.uf.iloc[-1]}) tem a maior taxa ({mu.taxa.iloc[-1]:,.0f}/100 mil)".replace(",", ".")); salvar("a6_municipios_top")
 
+
+def _area(anel): return sum((x2 - x1) * (y2 + y1) for (x1, y1), (x2, y2) in zip(anel, anel[1:] + anel[:1])) / 2   # > 0: sentido horário
+
+def corrigir_sentido(geo):
+    """Plotly/D3 exigem anel externo no sentido horário e buracos no anti-horário; o GeoJSON do IBGE vem ao contrário (mapa sai todo pintado)."""
+    def ajusta(pol):
+        return [a if (_area([tuple(c[:2]) for c in a]) > 0) == (i == 0) else a[::-1] for i, a in enumerate(pol)]
+    for f in geo["features"]:
+        g = f["geometry"]; g["coordinates"] = [ajusta(p) for p in g["coordinates"]] if g["type"] == "MultiPolygon" else ajusta(g["coordinates"])
+    return geo
+
 # interativa: mapa por ano (controle deslizante)
 ti = t.merge(cod, on="uf"); ti["cod_uf"] = ti.cod_uf.astype(str)
-fi = px.choropleth(ti.sort_values("ano"), geojson=geo, locations="cod_uf", featureidkey="properties.codarea", color="taxa", animation_frame="ano", hover_name="uf",
+fi = px.choropleth(ti.sort_values("ano"), geojson=corrigir_sentido(json.loads(json.dumps(geo))), locations="cod_uf", featureidkey="properties.codarea", color="taxa", animation_frame="ano", hover_name="uf",
                    color_continuous_scale="YlOrRd", range_color=(0, ti.taxa.quantile(.98)), labels={"taxa": "aberturas por 100 mil hab."},
                    title="Taxa de abertura por 100 mil habitantes, por UF e ano (use o controle deslizante)")
 fi.update_geos(fitbounds="locations", visible=False); fi.write_html(OUT / "a_interativo_mapa_por_ano.html", include_plotlyjs="cdn")

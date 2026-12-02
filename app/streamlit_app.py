@@ -25,6 +25,17 @@ REGIOES = {"Norte": ["AC", "AM", "AP", "PA", "RO", "RR", "TO"], "Nordeste": ["AL
 PORTES = ["Microempresa", "Empresa de pequeno porte", "Demais", "Não informado"]
 RODAPE = "Fonte: Receita Federal (CNPJ, competência 2026-10) e IBGE; tratamento próprio (Parte 1/2 do projeto). Contagens da fato = recorte de 1% dos estabelecimentos; taxas usam a base inteira."
 
+
+def _area(anel): return sum((x2 - x1) * (y2 + y1) for (x1, y1), (x2, y2) in zip(anel, anel[1:] + anel[:1])) / 2   # > 0: sentido horário
+
+def corrigir_sentido(geo):
+    """Plotly/D3 exigem anel externo no sentido horário e buracos no anti-horário; o GeoJSON do IBGE vem ao contrário (mapa sai todo pintado)."""
+    def ajusta(pol):
+        return [a if (_area([tuple(c[:2]) for c in a]) > 0) == (i == 0) else a[::-1] for i, a in enumerate(pol)]
+    for f in geo["features"]:
+        g = f["geometry"]; g["coordinates"] = [ajusta(p) for p in g["coordinates"]] if g["type"] == "MultiPolygon" else ajusta(g["coordinates"])
+    return geo
+
 # --------------------------------------------------------------------------- segredos e conexões
 def segredo(chave, padrao=None):
     try:
@@ -202,11 +213,14 @@ with aba2:
     if len(t_uf):
         cod = pd.read_csv(AQUI / "dados" / "uf_codigos.csv", dtype=str)
         t_uf = t_uf.merge(cod, on="uf", how="left"); top = t_uf.sort_values("taxa_100mil", ascending=False).iloc[0]
-        geo = json.load(open(AQUI / "dados" / "malha_uf.geojson"))
+        geo = corrigir_sentido(json.load(open(AQUI / "dados" / "malha_uf.geojson")))
+        num = f"{top.taxa_100mil:,.0f}".replace(",", ".")
         fig = px.choropleth(t_uf.dropna(subset=["cod_uf"]), geojson=geo, locations="cod_uf", featureidkey="properties.codarea", color="taxa_100mil",
-                            color_continuous_scale="YlOrRd", hover_name="uf", labels={"taxa_100mil": "aberturas por 100 mil hab. (ao ano)"},
-                            title=f"{top.uf} tem a maior taxa de abertura {rotulo}: {top.taxa_100mil:,.0f} por 100 mil habitantes ao ano".replace(",", "."))
-        fig.update_geos(fitbounds="locations", visible=False); st.plotly_chart(fig, use_container_width=True); selo(tt)
+                            color_continuous_scale="YlOrRd", hover_name="uf", hover_data={"cod_uf": False, "taxa_100mil": ":,.0f"},
+                            labels={"taxa_100mil": "por 100 mil hab./ano"}, title=f"{top.uf} tem a maior taxa de abertura {rotulo}: {num} por 100 mil hab. ao ano")
+        fig.update_geos(fitbounds="locations", visible=False)
+        fig.update_layout(height=560, margin=dict(l=0, r=0, t=60, b=0), title_font_size=16, coloraxis_colorbar=dict(title="por 100 mil<br>hab./ano"))
+        st.plotly_chart(fig, use_container_width=True); selo(tt)
         st.caption("A taxa usa a base inteira (não o recorte). Inclui CNPJs de candidatos a cargo eletivo, que elevam os anos de eleição (2016, 2020 e 2024).")
     col1, col2 = st.columns(2)
     sc, tsc = q("secao")
