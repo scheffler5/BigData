@@ -36,10 +36,15 @@ def segredo(chave, padrao=None):
         return dotenv_values(AQUI.parent / ".env").get(chave) or padrao
     except Exception: return padrao
 
+def exigir(chave):
+    v = segredo(chave)
+    if not v: raise RuntimeError(f"o segredo {chave} não está configurado (Streamlit Cloud: Manage app > Settings > Secrets)")
+    return v
+
 @st.cache_resource(show_spinner=False)
 def conexao_pg():
     import psycopg
-    return psycopg.connect(segredo("SUPABASE_DB_URL_PAINEL"), autocommit=True, connect_timeout=20)
+    return psycopg.connect(exigir("SUPABASE_DB_URL_PAINEL"), autocommit=True, connect_timeout=20)
 
 def pg():
     con = conexao_pg()
@@ -49,7 +54,7 @@ def pg():
 @st.cache_resource(show_spinner=False)
 def banco_mongo():
     from pymongo import MongoClient
-    return MongoClient(segredo("MONGODB_URI_PAINEL"), serverSelectionTimeoutMS=20000)[segredo("MONGODB_DB", "dw_cnpj")]
+    return MongoClient(exigir("MONGODB_URI_PAINEL"), serverSelectionTimeoutMS=20000)[segredo("MONGODB_DB", "dw_cnpj")]
 
 # --------------------------------------------------------------------------- consultas (mesmas colunas nas duas fontes)
 def _where_pg(f):
@@ -143,11 +148,15 @@ ufs = tuple(sorted(set(ufs_sel) | {u for r in regioes for u in REGIOES[r]}))
 portes = tuple(st.sidebar.multiselect("Porte da empresa", PORTES))
 st.sidebar.caption("Filtros aplicados na consulta ao banco. Respostas ficam em cache por 10 minutos.")
 
+def limpar(msg):   # remove endereços de conexão (com senha) de qualquer mensagem de erro exibida
+    import re
+    return re.sub(r"(postgres(ql)?|mongodb(\+srv)?)://\S+", "<conexão omitida>", str(msg))[:400]
+
 def q(nome):
     try:
         return consulta_cache(nome, fonte, ano_ini, ano_fim, ufs, portes)
     except Exception as e:
-        st.error(f"Falha ao consultar {fonte_nome}: {type(e).__name__}. Tente de novo ou troque a fonte."); st.stop()
+        st.error(f"Falha ao consultar {fonte_nome}: {type(e).__name__}: {limpar(e)}"); st.stop()
 
 def selo(segundos): st.caption(f"Fonte: **{fonte_nome}** · tempo da consulta: **{segundos:.2f} s** (a 1ª execução; em cache nas seguintes)")
 
